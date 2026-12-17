@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="airt-id" content="camping-trip-planner">
+<meta name="airt-version" content="1.0">
+<title>Camping trip planner</title>
+<style>
+:root{--bush:#2f6b3f;--deep:#1d3f2a;--night:#16263f;--sun:#ffc93c;--ember:#e0673a;--sand:#f7f1e3;--ink:#1f2a24;--muted:#5b6a60;--line:#dccfae;--card:#fff;--pale:#eef5e9;--warn:#fff1e6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--sand);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px 40px}
+header.top{background:var(--night);color:#fff;text-align:center;border-bottom:6px solid var(--sun)}
+header.top svg{display:block;width:100%;height:auto;max-height:150px}
+header.top .tt{padding:4px 14px 14px}
+header.top h1{margin:0;font-size:25px;line-height:1.2}
+header.top p{margin:6px 0 0;font-size:15px;opacity:.95}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+h2{font-size:19px;margin:0 0 8px;color:var(--deep)}
+h3{font-size:16px;margin:14px 0 4px;color:var(--bush)}
+.small{font-size:14px;color:var(--muted);margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:stretch}
+.f{display:block;font-size:14px;font-weight:600;color:var(--deep);margin-top:10px}
+.f input,.f select{margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=text],input[type=date],select{width:100%;min-height:48px;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+input[type=date]{padding:6px 6px;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+button.b{min-height:48px;min-width:48px;padding:8px 16px;border-radius:10px;border:2px solid var(--bush);background:#fff;color:var(--bush);font:inherit;font-weight:700;cursor:pointer}
+button.b.main{background:var(--bush);color:#fff}
+button.b.big{flex:1 1 200px;font-size:18px;min-height:54px}
+button.b.warn{border-color:var(--ember);color:var(--ember)}
+button.b.warn.armed{background:var(--ember);color:#fff}
+.grow{flex:1 1 160px;min-width:0}
+.msg{min-height:22px;margin:10px 0 0;font-weight:700;color:var(--bush)}
+.msg.err{color:#b8441c;background:#fdece6;border-left:6px solid var(--ember);padding:8px 10px;border-radius:8px}
+.stats{background:var(--deep);color:#fff;border-color:var(--deep);text-align:center}
+.stats h2{color:var(--sun);margin:0;overflow-wrap:anywhere}
+.stats .where{margin:4px 0 0;font-size:15px;opacity:.95;overflow-wrap:anywhere}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.num{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 4px}
+.num b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.num span{font-size:13px;opacity:.9}
+.num.hot b{color:var(--sun)}
+.packline{display:flex;justify-content:space-between;font-weight:700;margin-top:12px;font-size:15px}
+.bar{height:20px;border-radius:10px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),#ff9f2e);border-radius:10px;transition:width .4s}
+.cheer{font-weight:800;color:var(--sun);margin:8px 0 0;min-height:22px}
+ul.list{list-style:none;margin:8px 0 0;padding:0}
+.person{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.person:first-child{border-top:0}
+.person .n{flex:1;font-weight:700;font-size:17px;overflow-wrap:anywhere;min-width:0}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.item{padding:8px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .top1{display:flex;align-items:center;gap:8px}
+.item .n{flex:1;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.item.done .n{text-decoration:line-through;color:var(--muted)}
+button.tick{width:48px;height:48px;flex:none;border-radius:10px;border:2px solid var(--bush);background:#fff;color:var(--bush);font:inherit;font-size:24px;font-weight:800;cursor:pointer;padding:0}
+.item.done button.tick{background:var(--bush);color:#fff}
+.item select{margin-top:6px}
+button.x{min-width:48px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;padding:4px 10px}
+button.x.armed{background:var(--ember);border-color:var(--ember);color:#fff}
+.day{border:2px solid var(--line);border-radius:12px;padding:6px 10px 10px;margin-top:10px;background:var(--pale)}
+.day h3{margin:4px 0 0}
+.meal{margin-top:8px}
+.meal .ml{font-size:14px;font-weight:700;color:var(--deep)}
+.meal .mrow{display:grid;grid-template-columns:3fr 2fr;gap:6px;margin-top:4px}
+.who{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px}
+.who h3{margin:0;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.who ul{margin:6px 0 0;padding-left:20px}
+.who li{margin:3px 0;overflow-wrap:anywhere}
+.who.sort{border-color:var(--ember);background:var(--warn)}
+.who.sort h3{color:#b8441c}
+.fire{background:var(--warn);border-color:var(--ember)}
+.fire h2{color:#b8441c}
+.fire p{margin:6px 0}
+.note{font-size:14px;color:var(--muted);text-align:center;margin:18px 6px 0}
+@media (max-width:360px){.two{grid-template-columns:1fr}.meal .mrow{grid-template-columns:1fr}.num b{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="top">
+<svg viewBox="0 0 400 120" aria-hidden="true" focusable="false">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a30"/><stop offset="1" stop-color="#2c4a6e"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd76a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="120" fill="url(#sky)"/>
+<g fill="#fff"><circle cx="30" cy="18" r="1.4"/><circle cx="70" cy="34" r="1"/><circle cx="110" cy="12" r="1.6"/><circle cx="150" cy="28" r="1"/><circle cx="196" cy="10" r="1.3"/><circle cx="236" cy="30" r="1"/><circle cx="262" cy="14" r="1.5"/><circle cx="318" cy="40" r="1"/><circle cx="352" cy="20" r="1.2"/><circle cx="384" cy="36" r="1"/><circle cx="92" cy="52" r=".9"/><circle cx="214" cy="48" r=".9"/></g>
+<circle cx="330" cy="26" r="13" fill="#fdf1c7"/><circle cx="336" cy="22" r="12" fill="#1a2c48"/>
+<path d="M0 92 Q60 70 130 86 T260 82 T400 78 V120 H0Z" fill="#24442f"/>
+<path d="M0 104 Q90 92 190 100 T400 96 V120 H0Z" fill="#1b3524"/>
+<g fill="#16301f"><rect x="52" y="58" width="5" height="40"/><circle cx="46" cy="58" r="12"/><circle cx="62" cy="52" r="13"/><circle cx="56" cy="42" r="10"/><circle cx="70" cy="62" r="9"/></g>
+<g fill="#16301f"><rect x="350" y="64" width="4" height="34"/><circle cx="344" cy="64" r="9"/><circle cx="358" cy="60" r="10"/><circle cx="352" cy="52" r="8"/></g>
+<path d="M150 104 L200 50 L250 104Z" fill="#e0673a"/><path d="M200 50 L250 104 H226Z" fill="#b84f2a"/>
+<path d="M186 104 L200 74 L214 104Z" fill="#2a1a12"/><path d="M200 50 L200 44" stroke="#f7f1e3" stroke-width="2"/>
+<circle cx="278" cy="96" r="18" fill="url(#glow)"/><rect x="273" y="90" width="10" height="12" rx="2" fill="#ffd76a"/><rect x="272" y="87" width="12" height="3" rx="1" fill="#3b2b1a"/><rect x="272" y="102" width="12" height="3" rx="1" fill="#3b2b1a"/>
+</svg>
+<div class="tt"><h1>Camping trip planner</h1><p>Dates, who's coming, gear, meals and who brings what</p></div>
+</header>
+<div class="wrap">
+
+<section class="card stats" id="statsCard" aria-live="polite">
+<h2 id="tripTitle">Our camping trip</h2>
+<p class="where" id="tripWhen">Pick your dates below</p>
+<div class="nums">
+<div class="num hot"><b id="nDays">0</b><span id="nDaysLbl">days</span></div>
+<div class="num"><b id="nNights">0</b><span id="nNightsLbl">nights</span></div>
+<div class="num"><b id="nPeople">0</b><span id="nPeopleLbl">people coming</span></div>
+</div>
+<div class="packline"><span id="packText">0 of 0 packed</span><span id="packPct">0%</span></div>
+<div class="bar"><i id="packBar"></i></div>
+<div class="packline"><span id="mealText">0 of 0 meals planned</span><span id="sortText">0 to sort</span></div>
+<p class="cheer" id="cheer"></p>
+</section>
+
+<section class="card" id="tripCard">
+<h2>The trip</h2>
+<label class="f">Trip name<input type="text" id="tripName" maxlength="40" placeholder="For example, Summer camp-out" autocomplete="off"></label>
+<label class="f">Where<input type="text" id="tripPlace" maxlength="40" placeholder="Campground or spot" autocomplete="off"></label>
+<div class="two">
+<label class="f">First day<input type="date" id="start"></label>
+<label class="f">Last day<input type="date" id="end"></label>
+</div>
+<p class="msg" id="tripMsg"></p>
+</section>
+
+<section class="card" id="peopleCard">
+<h2>Who's coming</h2>
+<div class="row"><input type="text" id="personName" class="grow" maxlength="24" placeholder="Name" autocomplete="off" aria-label="Name"><button class="b main" id="addPerson">Add person</button></div>
+<p class="msg" id="peopleMsg"></p>
+<p class="small" id="noPeople">Nobody yet. Add everyone who's coming.</p>
+<ul class="list" id="people"></ul>
+</section>
+
+<section class="card" id="gearCard">
+<h2>Gear checklist</h2>
+<p class="small">Tick each thing when it's packed, and pick who brings it.</p>
+<div class="row"><button class="b big" id="starter">Add starter list</button></div>
+<div class="row"><input type="text" id="gearName" class="grow" maxlength="40" placeholder="Add your own item" autocomplete="off" aria-label="Gear item"><button class="b main" id="addGear">Add item</button></div>
+<p class="msg" id="gearMsg"></p>
+<p class="small" id="noGear">No gear yet. Tap Add starter list to begin.</p>
+<ul class="list" id="gear"></ul>
+</section>
+
+<section class="card" id="mealsCard">
+<h2>Meal plan</h2>
+<p class="small">Breakfast, lunch and dinner for each day, and who's cooking.</p>
+<p class="small" id="noMeals">Pick the first and last day of the trip to plan meals.</p>
+<div id="meals"></div>
+</section>
+
+<section class="card" id="bringCard">
+<h2>Who brings what</h2>
+<p class="small">Worked out from the gear list and the meal plan.</p>
+<div id="bring"></div>
+</section>
+
+<section class="card fire" id="fireCard">
+<h2>Fire safety first</h2>
+<p><b>Before lighting any fire, check your state or territory fire service</b> for fire bans and today's fire danger rating (for example, the CFS in South Australia).</p>
+<p>Fire bans can change from day to day, and many campgrounds have their own rules. If in doubt, don't light it.</p>
+<p class="small">General guide only. Always follow the rules for your campground and the advice of local authorities.</p>
+</section>
+
+<section class="card">
+<h2>New trip</h2>
+<p class="small">Clears the trip, people, gear and meals.</p>
+<div class="row"><button class="b warn big" id="reset">Start a new trip</button></div>
+</section>
+
+<p class="note">Saved on this device only. No account, no internet. General guide only.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY = "camping-trip-planner-data";
+var MAX_DAYS = 14, MAX_PEOPLE = 20, MAX_GEAR = 80;
+var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+var MEALS = [["b", "Breakfast"], ["l", "Lunch"], ["d", "Dinner"]];
+var COLOURS = ["#e0673a", "#2f6b3f", "#3a6fb0", "#b0469a", "#c99a00", "#2a9d8f", "#7a5cc2", "#8a5a2b"];
+var STARTER = ["Tent", "Tent pegs and mallet", "Tarp", "Sleeping bags", "Sleeping mats", "Pillows", "Camp chairs", "Camp table",
+  "Camp stove and gas", "Pots, pan and utensils", "Plates, cups and cutlery", "Cooler and ice", "Drinking water", "Rubbish bags",
+  "First aid kit", "Torches and spare batteries", "Sunscreen and hats", "Insect repellent", "Warm jumpers", "Raincoats", "Swimmers and towels", "Toilet paper"];
+
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function key(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function toDate(k){ var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+function validDay(k){
+  if (typeof k !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(k)) return false;
+  var y = +k.slice(0, 4); if (y < 2000 || y > 2100) return false;
+  return key(toDate(k)) === k;
+}
+function addDays(k, n){ var d = toDate(k); d.setDate(d.getDate() + n); return key(d); }
+// the trip days, from the first day to the last day, one key per day
+function days(start, end){
+  if (!validDay(start) || !validDay(end) || end < start) return [];
+  var out = [], k = start;
+  while (k <= end && out.length <= MAX_DAYS) { out.push(k); k = addDays(k, 1); }
+  return out.length > MAX_DAYS ? [] : out;
+}
+function tripCheck(start, end){
+  if (!start || !end) return "";
+  if (!validDay(start) || !validDay(end)) return "Pick real dates for the first and last day.";
+  if (end < start) return "The last day is before the first day. Swap them around.";
+  if (days(start, end).length === 0) return "Pick a trip of " + MAX_DAYS + " days or fewer.";
+  return "";
+}
+function dayLabel(k){ var d = toDate(k); return DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()]; }
+function mealName(c){ for (var i = 0; i < MEALS.length; i++) if (MEALS[i][0] === c) return MEALS[i][1]; return ""; }
+function txt(v, max){ return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : ""; }
+function same(a, b){ return a.toLowerCase() === b.toLowerCase(); }
+
+// clean saved data: anything odd is dropped, and links to people who aren't there become "not sorted" (0)
+function clean(raw){
+  var m = {v: 1, name: "", place: "", start: "", end: "", people: [], gear: [], meals: {}, next: 1};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return m;
+  m.name = txt(raw.name, 40); m.place = txt(raw.place, 40);
+  if (validDay(raw.start)) m.start = raw.start;
+  if (validDay(raw.end)) m.end = raw.end;
+  var ids = {}, top = 0;
+  function okId(id){ return typeof id === "number" && id > 0 && Math.floor(id) === id && !ids[id]; }
+  if (Array.isArray(raw.people)) raw.people.forEach(function(p){
+    if (!p || typeof p !== "object" || !okId(p.id) || m.people.length >= MAX_PEOPLE) return;
+    var n = txt(p.name, 24); if (!n || m.people.some(function(q){ return same(q.name, n); })) return;
+    ids[p.id] = "p"; m.people.push({id: p.id, name: n}); top = Math.max(top, p.id);
+  });
+  function who(w){ return typeof w === "number" && ids[w] === "p" ? w : 0; }
+  if (Array.isArray(raw.gear)) raw.gear.forEach(function(g){
+    if (!g || typeof g !== "object" || !okId(g.id) || m.gear.length >= MAX_GEAR) return;
+    var n = txt(g.name, 40); if (!n || m.gear.some(function(q){ return same(q.name, n); })) return;
+    ids[g.id] = "g"; m.gear.push({id: g.id, name: n, packed: g.packed === true, who: who(g.who)}); top = Math.max(top, g.id);
+  });
+  if (raw.meals && typeof raw.meals === "object" && !Array.isArray(raw.meals)) Object.keys(raw.meals).forEach(function(k){
+    var d = raw.meals[k]; if (!validDay(k) || !d || typeof d !== "object") return;
+    var o = {};
+    MEALS.forEach(function(mm){ var x = d[mm[0]]; if (x && typeof x === "object") { var t = txt(x.t, 40), w = who(x.who); if (t || w) o[mm[0]] = {t: t, who: w}; } });
+    if (Object.keys(o).length) m.meals[k] = o;
+  });
+  m.next = Math.max(top + 1, typeof raw.next === "number" && raw.next > top && raw.next < 1e9 ? Math.floor(raw.next) : 1);
+  return m;
+}
+function meal(m, k, c){ return (m.meals[k] && m.meals[k][c]) || {t: "", who: 0}; }
+// who brings what: follow each link (an ID) from the gear and meals back to a person
+function bring(m){
+  var list = m.people.map(function(p){ return {id: p.id, name: p.name, gear: [], meals: []}; });
+  var by = {}; list.forEach(function(x){ by[x.id] = x; });
+  var sort = {gear: [], meals: []};
+  m.gear.forEach(function(g){ if (by[g.who]) by[g.who].gear.push(g.name); else sort.gear.push(g.name); });
+  days(m.start, m.end).forEach(function(k){
+    MEALS.forEach(function(mm){
+      var x = meal(m, k, mm[0]); if (!x.t) return;
+      var line = dayLabel(k) + " " + mm[1].toLowerCase() + ": " + x.t;
+      if (by[x.who]) by[x.who].meals.push(line); else sort.meals.push(line);
+    });
+  });
+  return {people: list, sort: sort};
+}
+function counts(m){
+  var d = days(m.start, m.end), planned = 0;
+  d.forEach(function(k){ MEALS.forEach(function(mm){ if (meal(m, k, mm[0]).t) planned++; }); });
+  var b = bring(m), packed = m.gear.filter(function(g){ return g.packed; }).length;
+  return {days: d.length, nights: Math.max(0, d.length - 1), people: m.people.length, packed: packed, gear: m.gear.length,
+    pct: m.gear.length ? Math.floor(packed * 100 / m.gear.length) : 0, meals: planned, mealSlots: d.length * 3, sort: b.sort.gear.length + b.sort.meals.length};
+}
+window.Camp = {KEY: KEY, MAX_DAYS: MAX_DAYS, STARTER: STARTER, validDay: validDay, addDays: addDays, days: days, tripCheck: tripCheck,
+  dayLabel: dayLabel, clean: clean, bring: bring, counts: counts};
+
+// ---------- the page ----------
+var $ = function(id){ return document.getElementById(id); };
+var m = clean(null), armed = {};
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) { say("tripMsg", "Couldn't save on this device. Your changes will be lost when you close it.", true); } }
+function load(){
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { raw = null; }
+  m = clean(raw); armed = {}; drawAll();
+  say("peopleMsg", ""); say("gearMsg", "");
+}
+function say(id, t, err){ var e = $(id); e.textContent = t; e.className = "msg" + (err ? " err" : ""); }
+function plural(n, w, ws){ return n + " " + (n === 1 ? w : (ws || w + "s")); }
+function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function colour(id){ var i = 0; m.people.forEach(function(p, j){ if (p.id === id) i = j; }); return COLOURS[i % COLOURS.length]; }
+function whoSelect(cur, label, none){
+  var s = el("select"); s.setAttribute("aria-label", label);
+  var o = el("option", null, none); o.value = "0"; s.appendChild(o);
+  m.people.forEach(function(p){ var q = el("option", null, p.name); q.value = String(p.id); s.appendChild(q); });
+  s.value = String(cur || 0); return s;
+}
+function disarm(c){ Object.keys(armed).forEach(function(k){ if (k.charAt(0) === c) delete armed[k]; }); }
+function twoTap(id, btn, label, again, fn){
+  if (armed[id]) { delete armed[id]; fn(); return; }
+  armed[id] = true; btn.textContent = again; btn.classList.add("armed");
+  setTimeout(function(){ if (armed[id]) { delete armed[id]; btn.textContent = label; btn.classList.remove("armed"); } }, 5000);
+}
+function drawStats(){
+  var c = counts(m), d = days(m.start, m.end);
+  $("tripTitle").textContent = m.name || "Our camping trip";
+  $("tripWhen").textContent = d.length ? (m.place ? m.place + " · " : "") + dayLabel(d[0]) + (d.length > 1 ? " to " + dayLabel(d[d.length - 1]) : "") : (m.place ? m.place + " · " : "") + "Pick your dates below";
+  $("nDays").textContent = c.days; $("nDaysLbl").textContent = c.days === 1 ? "day" : "days";
+  $("nNights").textContent = c.nights; $("nNightsLbl").textContent = c.nights === 1 ? "night" : "nights";
+  $("nPeople").textContent = c.people; $("nPeopleLbl").textContent = c.people === 1 ? "person coming" : "people coming";
+  $("packText").textContent = c.packed + " of " + c.gear + " packed"; $("packPct").textContent = c.pct + "%";
+  $("packBar").style.width = c.pct + "%";
+  $("mealText").textContent = c.meals + " of " + c.mealSlots + " meals planned";
+  $("sortText").textContent = c.sort + " to sort";
+  $("cheer").textContent = c.gear && c.packed === c.gear ? "All packed! Have a great trip." : (c.gear && c.pct >= 50 ? "Over halfway packed. Keep going!" : "");
+}
+function drawPeople(){
+  disarm("p");
+  var ul = $("people"); ul.textContent = "";
+  $("noPeople").hidden = m.people.length > 0;
+  m.people.forEach(function(p){
+    var li = el("li", "person"), dot = el("span", "dot"); dot.style.background = colour(p.id);
+    li.appendChild(dot); li.appendChild(el("span", "n", p.name));
+    var x = el("button", "x", "Remove"); x.setAttribute("aria-label", "Remove " + p.name);
+    x.onclick = function(){ twoTap("p" + p.id, x, "Remove", "Tap again", function(){ removePerson(p.id); }); };
+    li.appendChild(x); ul.appendChild(li);
+  });
+}
+function drawGear(){
+  disarm("g");
+  var ul = $("gear"); ul.textContent = "";
+  $("noGear").hidden = m.gear.length > 0;
+  $("starter").hidden = STARTER.every(function(n){ return m.gear.some(function(g){ return same(g.name, n); }); });
+  m.gear.forEach(function(g){
+    var li = el("li", "item" + (g.packed ? " done" : "")); li.dataset.id = g.id;
+    var top1 = el("div", "top1"), t = el("button", "tick", g.packed ? "\u2713" : "");
+    t.setAttribute("aria-label", (g.packed ? "Packed: " : "Not packed: ") + g.name); t.setAttribute("aria-pressed", g.packed ? "true" : "false");
+    t.onclick = function(){ g.packed = !g.packed; save(); drawGear(); drawStats(); say("gearMsg", g.packed ? "Packed: " + g.name + "." : g.name + " is back on the to-pack list."); };
+    top1.appendChild(t); top1.appendChild(el("span", "n", g.name));
+    var x = el("button", "x", "\u00d7"); x.setAttribute("aria-label", "Remove " + g.name);
+    x.onclick = function(){ twoTap("g" + g.id, x, "\u00d7", "Tap again", function(){ m.gear = m.gear.filter(function(q){ return q.id !== g.id; }); save(); drawAll(); say("gearMsg", "Removed " + g.name + "."); }); };
+    top1.appendChild(x); li.appendChild(top1);
+    var s = whoSelect(g.who, "Who brings " + g.name, "Who brings it?");
+    s.onchange = function(){ g.who = parseInt(s.value, 10) || 0; save(); drawStats(); drawBring(); };
+    li.appendChild(s); ul.appendChild(li);
+  });
+}
+function setMeal(k, c, field, v){
+  var o = m.meals[k] || (m.meals[k] = {}), x = o[c] || (o[c] = {t: "", who: 0});
+  x[field] = v; if (!x.t && !x.who) delete o[c]; if (!Object.keys(o).length) delete m.meals[k];
+  save(); drawStats(); drawBring();
+}
+function drawMeals(){
+  var box = $("meals"); box.textContent = "";
+  var d = days(m.start, m.end); $("noMeals").hidden = d.length > 0;
+  d.forEach(function(k, i){
+    var dv = el("div", "day"); dv.dataset.day = k;
+    dv.appendChild(el("h3", null, "Day " + (i + 1) + " · " + dayLabel(k)));
+    MEALS.forEach(function(mm){
+      var x = meal(m, k, mm[0]), w = el("div", "meal"), lab = el("div", "ml", mm[1]), r = el("div", "mrow");
+      var inp = el("input"); inp.type = "text"; inp.maxLength = 40; inp.placeholder = "What's for " + mm[1].toLowerCase() + "?"; inp.value = x.t;
+      inp.dataset.meal = k + "-" + mm[0]; inp.setAttribute("aria-label", mm[1] + " on " + dayLabel(k)); inp.autocomplete = "off";
+      inp.oninput = function(){ setMeal(k, mm[0], "t", txt(inp.value, 40)); };
+      var s = whoSelect(x.who, "Who cooks " + mm[1].toLowerCase() + " on " + dayLabel(k), "Who cooks?"); s.dataset.cook = k + "-" + mm[0];
+      s.onchange = function(){ setMeal(k, mm[0], "who", parseInt(s.value, 10) || 0); };
+      w.appendChild(lab); w.appendChild(r); r.appendChild(inp); r.appendChild(s); dv.appendChild(w);
+    });
+    box.appendChild(dv);
+  });
+}
+function drawBring(){
+  var box = $("bring"); box.textContent = "";
+  var b = bring(m);
+  if (!b.people.length && !b.sort.gear.length && !b.sort.meals.length) { box.appendChild(el("p", "small", "Add people, gear and meals, and the list fills itself in.")); return; }
+  b.people.forEach(function(p){
+    var d = el("div", "who"); d.dataset.person = p.id;
+    var h = el("h3"), dot = el("span", "dot"); dot.style.background = colour(p.id);
+    h.appendChild(dot); h.appendChild(document.createTextNode(p.name + " · " + plural(p.gear.length + p.meals.length, "job")));
+    d.appendChild(h);
+    if (!p.gear.length && !p.meals.length) d.appendChild(el("p", "small", "Nothing yet."));
+    else { var ul = el("ul"); p.gear.forEach(function(n){ ul.appendChild(el("li", null, "Brings: " + n)); }); p.meals.forEach(function(n){ ul.appendChild(el("li", null, "Cooks " + n)); }); d.appendChild(ul); }
+    box.appendChild(d);
+  });
+  var s = el("div", "who sort"); s.id = "toSort";
+  s.appendChild(el("h3", null, "Still to sort · " + plural(b.sort.gear.length + b.sort.meals.length, "job")));
+  if (!b.sort.gear.length && !b.sort.meals.length) s.appendChild(el("p", "small", "Everything has someone. Nice work!"));
+  else { var u2 = el("ul"); b.sort.gear.forEach(function(n){ u2.appendChild(el("li", null, "Who brings: " + n + "?")); }); b.sort.meals.forEach(function(n){ u2.appendChild(el("li", null, "Who cooks " + n + "?")); }); s.appendChild(u2); }
+  box.appendChild(s);
+}
+function drawTrip(){
+  if (document.activeElement !== $("tripName")) $("tripName").value = m.name;
+  if (document.activeElement !== $("tripPlace")) $("tripPlace").value = m.place;
+  $("start").value = m.start; $("end").value = m.end;
+  var e = tripCheck(m.start, m.end); say("tripMsg", e ? e : (days(m.start, m.end).length ? "Trip set: " + plural(days(m.start, m.end).length, "day") + "." : ""), !!e);
+}
+function drawAll(){ drawTrip(); drawStats(); drawPeople(); drawGear(); drawMeals(); drawBring(); }
+function removePerson(id){
+  var p = m.people.filter(function(q){ return q.id === id; })[0]; if (!p) return;
+  m.people = m.people.filter(function(q){ return q.id !== id; });
+  var n = 0;
+  m.gear.forEach(function(g){ if (g.who === id) { g.who = 0; n++; } });
+  Object.keys(m.meals).forEach(function(k){ MEALS.forEach(function(mm){ var x = m.meals[k][mm[0]]; if (x && x.who === id) { x.who = 0; n++; } }); });
+  save(); drawAll(); say("peopleMsg", "Removed " + p.name + "." + (n ? " " + plural(n, "job") + " moved to Still to sort." : ""));
+}
+function addPerson(){
+  var n = txt($("personName").value, 24);
+  if (!n) { say("peopleMsg", "Type a name first.", true); return; }
+  if (m.people.some(function(p){ return same(p.name, n); })) { say("peopleMsg", n + " is already coming.", true); return; }
+  if (m.people.length >= MAX_PEOPLE) { say("peopleMsg", "That's the most this planner holds (" + MAX_PEOPLE + ").", true); return; }
+  m.people.push({id: m.next++, name: n}); save(); $("personName").value = ""; drawAll(); say("peopleMsg", "Added " + n + ".");
+}
+function addGear(name, quiet){
+  var n = txt(name, 40);
+  if (!n) { if (!quiet) say("gearMsg", "Type an item first.", true); return false; }
+  if (m.gear.some(function(g){ return same(g.name, n); })) { if (!quiet) say("gearMsg", n + " is already on the list.", true); return false; }
+  if (m.gear.length >= MAX_GEAR) { if (!quiet) say("gearMsg", "That's the most this list holds (" + MAX_GEAR + ").", true); return false; }
+  m.gear.push({id: m.next++, name: n, packed: false, who: 0}); return true;
+}
+$("addPerson").onclick = addPerson;
+$("personName").addEventListener("keydown", function(e){ if (e.key === "Enter") addPerson(); });
+$("addGear").onclick = function(){ var n = txt($("gearName").value, 40); if (addGear(n)) { save(); $("gearName").value = ""; drawAll(); say("gearMsg", "Added " + n + "."); } };
+$("gearName").addEventListener("keydown", function(e){ if (e.key === "Enter") $("addGear").click(); });
+$("starter").onclick = function(){ var k = 0; STARTER.forEach(function(n){ if (addGear(n, true)) k++; }); save(); drawAll(); say("gearMsg", k ? "Added " + plural(k, "item") + " from the starter list. Add your own too." : "The starter list is already in."); };
+$("tripName").oninput = function(){ m.name = txt(this.value, 40); save(); drawStats(); };
+$("tripPlace").oninput = function(){ m.place = txt(this.value, 40); save(); drawStats(); };
+function setDates(){
+  var s = $("start").value, e = $("end").value;
+  m.start = validDay(s) ? s : ""; m.end = validDay(e) ? e : "";
+  if (m.start && !m.end) m.end = m.start;
+  save(); drawAll();
+}
+$("start").onchange = setDates; $("end").onchange = setDates;
+$("reset").onclick = function(){ var btn = this; twoTap("reset", btn, "Start a new trip", "Tap again to clear everything", function(){
+  btn.textContent = "Start a new trip"; btn.classList.remove("armed");
+  m = clean(null); save(); drawAll(); say("tripMsg", "A fresh trip. Pick your dates to begin."); say("peopleMsg", ""); say("gearMsg", ""); }); };
+window.Camp.load = load;
+load();
+})();
+</script>
+</body>
+</html>
